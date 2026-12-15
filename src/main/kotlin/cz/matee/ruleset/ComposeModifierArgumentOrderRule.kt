@@ -1,14 +1,10 @@
 package cz.matee.ruleset
 
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode
+import com.intellij.lang.ASTNode
 import org.jetbrains.kotlin.psi.KtCallExpression
 
 internal class ComposeModifierArgumentOrderRule : LayoutRule("compose-modifier-argument-order") {
-    override fun beforeVisitChildNodes(
-        node: ASTNode,
-        emit: (Int, String, Boolean) -> AutocorrectDecision,
-    ) {
+    override fun beforeVisitChildNodes(node: ASTNode) {
         val call = node.psi as? KtCallExpression ?: return
         if (!call.isInComposeFunction()) {
             return
@@ -23,7 +19,6 @@ internal class ComposeModifierArgumentOrderRule : LayoutRule("compose-modifier-a
             emit(
                 arguments[index].asElement().textOffset,
                 "Put modifier last inside the Compose call parentheses",
-                false,
             )
         }
     }

@@ -1,14 +1,14 @@
 [versions]
-kotlin = "2.4.21"
-ktlint = "1.8.0"
-ktlintPlugin = "14.2.0"
-composeRules = "0.6.8"
-ruleset = "0.1.0"
+kotlin = "2.5.0"
+ktlint = "2.0.0"
+ktlintPlugin = "15.0.1"
+composeRules = "0.7.0"
+ruleset = "0.2.0"
 java = "21"
 
 [libraries]
-ktlint-engineCore = { module = "com.pinterest.ktlint:ktlint-rule-engine-core", version.ref = "ktlint" }
-ktlint-rulesetCore = { module = "com.pinterest.ktlint:ktlint-cli-ruleset-core", version.ref = "ktlint" }
+ktlint-engineCore = { module = "io.github.ktlint.core:ktlint-rule-engine-core", version.ref = "ktlint" }
+ktlint-rulesetCore = { module = "io.github.ktlint.core:ktlint-cli-ruleset-core", version.ref = "ktlint" }
 ktlint-composeRules = { module = "io.nlopez.compose.rules:ktlint", version.ref = "composeRules" }
 
 [plugins]

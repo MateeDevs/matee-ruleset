@@ -4,7 +4,7 @@ KtLint rules for Kotlin and Compose. See [Rules](RULES.md) for descriptions and 
 
 ## Gradle
 
-Requires KtLint 1.8.0.
+Requires KtLint 2.0.0 or later.
 
 ```kotlin
 // settings.gradle.kts
@@ -18,7 +18,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    ktlintRuleset("cz.matee:matee-ruleset:0.1.0")
+    ktlintRuleset("cz.matee:matee-ruleset:0.2.0")
 }
 ```
 

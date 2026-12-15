@@ -1,18 +1,14 @@
 package cz.matee.ruleset
 
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode
-import org.jetbrains.kotlin.com.intellij.psi.PsiWhiteSpace
+import com.intellij.lang.ASTNode
+import com.intellij.psi.PsiWhiteSpace
 import org.jetbrains.kotlin.psi.KtIfExpression
 
 internal class IfConditionWrappingRule : LayoutRule(
     id = "if-condition-wrapping",
-    runAfter = setOf("comparison-wrapping"),
+
 ) {
-    override fun afterVisitChildNodes(
-        node: ASTNode,
-        emit: (Int, String, Boolean) -> AutocorrectDecision,
-    ) {
+    override fun afterVisitChildNodes(node: ASTNode) {
         val expression = node.psi as? KtIfExpression ?: return
         val condition = expression.condition ?: return
         if (expression.hasComments() || '\n' in condition.text || !fitsOnLine(
@@ -28,7 +24,6 @@ internal class IfConditionWrappingRule : LayoutRule(
                 condition.node,
                 "",
                 "Keep a short if condition beside its parentheses",
-                emit,
             )
         }
         expression.rightParenthesis?.let { closing ->
@@ -37,7 +32,6 @@ internal class IfConditionWrappingRule : LayoutRule(
                     closing.node,
                     "",
                     "Keep a short if condition beside its parentheses",
-                    emit,
                 )
             }
         }

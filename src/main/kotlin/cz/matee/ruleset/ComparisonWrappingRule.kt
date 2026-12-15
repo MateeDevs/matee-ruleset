@@ -1,14 +1,10 @@
 package cz.matee.ruleset
 
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode
+import com.intellij.lang.ASTNode
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 
 internal class ComparisonWrappingRule : LayoutRule("comparison-wrapping") {
-    override fun afterVisitChildNodes(
-        node: ASTNode,
-        emit: (Int, String, Boolean) -> AutocorrectDecision,
-    ) {
+    override fun afterVisitChildNodes(node: ASTNode) {
         val expression = node.psi as? KtBinaryExpression ?: return
         if (expression.operationReference.text !in setOf(
                 "==",
@@ -37,13 +33,11 @@ internal class ComparisonWrappingRule : LayoutRule("comparison-wrapping") {
             expression.operationReference.node,
             " ",
             "Keep a short comparison on one line",
-            emit,
         )
         whitespaceBefore(
             right.node,
             " ",
             "Keep a short comparison on one line",
-            emit,
         )
     }
 }

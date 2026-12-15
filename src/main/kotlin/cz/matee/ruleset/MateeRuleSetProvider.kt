@@ -1,22 +1,22 @@
 package cz.matee.ruleset
 
-import com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3
-import com.pinterest.ktlint.rule.engine.core.api.RuleProvider
-import com.pinterest.ktlint.rule.engine.core.api.RuleSetId
+import io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
+import io.github.ktlint.core.rule.engine.core.api.RuleSetId
+import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 
-class MateeRuleSetProvider : RuleSetProviderV3(RuleSetId("matee")) {
-    override fun getRuleProviders(): Set<RuleProvider> =
+class MateeRuleSetProvider : RuleSetV2Provider(RuleSetId("matee")) {
+    override fun getRuleProviders(): Set<RuleV2Provider> =
         setOf(
-            RuleProvider { MultilineCallArgumentsRule() },
-            RuleProvider { ArgumentValueWrappingRule() },
-            RuleProvider { PropertyInitializerWrappingRule() },
-            RuleProvider { ComparisonWrappingRule() },
-            RuleProvider { IfConditionWrappingRule() },
-            RuleProvider { WhenBranchWrappingRule() },
-            RuleProvider { ComposeSingleArgumentCallRule() },
-            RuleProvider { ComposeChainWrappingRule() },
-            RuleProvider { ComposeModifierChainWrappingRule() },
-            RuleProvider { ComposeUiSpacingRule() },
-            RuleProvider { ComposeModifierArgumentOrderRule() },
+            RuleV2Provider { MultilineCallArgumentsRule() },
+            RuleV2Provider { ArgumentValueWrappingRule() },
+            RuleV2Provider { PropertyInitializerWrappingRule() },
+            RuleV2Provider { ComparisonWrappingRule() },
+            RuleV2Provider { IfConditionWrappingRule() },
+            RuleV2Provider { WhenBranchWrappingRule() },
+            RuleV2Provider { ComposeSingleArgumentCallRule() },
+            RuleV2Provider { ComposeChainWrappingRule() },
+            RuleV2Provider { ComposeModifierChainWrappingRule() },
+            RuleV2Provider { ComposeUiSpacingRule() },
+            RuleV2Provider { ComposeModifierArgumentOrderRule() },
         )
 }

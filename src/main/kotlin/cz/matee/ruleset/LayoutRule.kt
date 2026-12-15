@@ -1,42 +1,31 @@
 package cz.matee.ruleset
 
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
-import com.pinterest.ktlint.rule.engine.core.api.Rule
-import com.pinterest.ktlint.rule.engine.core.api.RuleAutocorrectApproveHandler
-import com.pinterest.ktlint.rule.engine.core.api.RuleId
-import com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfig
-import com.pinterest.ktlint.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
-import com.pinterest.ktlint.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
-import com.pinterest.ktlint.rule.engine.core.api.prevLeaf
-import com.pinterest.ktlint.rule.engine.core.api.upsertWhitespaceBeforeMe
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode
-import org.jetbrains.kotlin.com.intellij.psi.PsiWhiteSpace
+import com.intellij.lang.ASTNode
+import com.intellij.psi.PsiWhiteSpace
+import io.github.ktlint.core.rule.engine.core.api.RuleId
+import io.github.ktlint.core.rule.engine.core.api.RuleV2
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.prevLeaf
+import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtValueArgumentList
 
 internal abstract class LayoutRule(
     id: String,
-    runAfter: Set<String> = emptySet(),
-    visitorModifiers: Set<Rule.VisitorModifier> = emptySet(),
 ) :
-    Rule(
+    RuleV2(
         ruleId = RuleId("matee:$id"),
         about = About(
             maintainer = "MateeDevs",
             repositoryUrl = "https://github.com/MateeDevs/matee-ruleset",
         ),
-        visitorModifiers = visitorModifiers + runAfter.map {
-            VisitorModifier.RunAfterRule(
-                RuleId("matee:$it"),
-                VisitorModifier.RunAfterRule.Mode.REGARDLESS_WHETHER_RUN_AFTER_RULE_IS_LOADED_OR_DISABLED,
-            )
-        }.toSet(),
         usesEditorConfigProperties = setOf(
             INDENT_SIZE_PROPERTY,
             MAX_LINE_LENGTH_PROPERTY,
         ),
-    ),
-    RuleAutocorrectApproveHandler {
+    ) {
     protected var indentSize = 4
     private var maxLineLength = 140
 
@@ -45,17 +34,13 @@ internal abstract class LayoutRule(
         maxLineLength = editorConfig[MAX_LINE_LENGTH_PROPERTY]
     }
 
-    protected fun wrapArguments(
-        arguments: KtValueArgumentList,
-        emit: (Int, String, Boolean) -> AutocorrectDecision,
-    ) {
+    protected fun wrapArguments(arguments: KtValueArgumentList) {
         val indentation = arguments.node.lineIndent()
         arguments.arguments.forEach { argument ->
             newlineBefore(
                 argument.node,
                 "$indentation${" ".repeat(indentSize)}",
                 "Put each argument on a separate line",
-                emit,
             )
         }
         arguments.rightParenthesis?.let { closing ->
@@ -63,7 +48,6 @@ internal abstract class LayoutRule(
                 closing.node,
                 indentation,
                 "Put the closing parenthesis on a separate line",
-                emit,
             )
         }
     }
@@ -71,7 +55,6 @@ internal abstract class LayoutRule(
     protected fun wrapChainCalls(
         node: ASTNode,
         calls: List<KtQualifiedExpression>,
-        emit: (Int, String, Boolean) -> AutocorrectDecision,
     ) {
         val indentation = node.lineIndent() + " ".repeat(indentSize)
         calls.forEach { call ->
@@ -79,7 +62,6 @@ internal abstract class LayoutRule(
                 call.operationTokenNode,
                 indentation,
                 "Put each Compose chained call below its receiver",
-                emit,
             )
         }
     }
@@ -110,7 +92,6 @@ internal abstract class LayoutRule(
         node: ASTNode,
         indentation: String,
         message: String,
-        emit: (Int, String, Boolean) -> AutocorrectDecision,
     ) {
         // The standard indent rule owns continuation indentation, including calls inside conditions.
         val previous = node.prevLeaf
@@ -121,7 +102,6 @@ internal abstract class LayoutRule(
             node,
             "\n$indentation",
             message,
-            emit,
         )
     }
 
@@ -129,17 +109,13 @@ internal abstract class LayoutRule(
         node: ASTNode,
         whitespace: String,
         message: String,
-        emit: (Int, String, Boolean) -> AutocorrectDecision,
     ) {
         val previous = node.prevLeaf
         val existing = previous?.takeIf { it.psi is PsiWhiteSpace }?.text.orEmpty()
-        if (existing != whitespace && emit(
-                node.startOffset,
-                message,
-                true,
-            ) == AutocorrectDecision.ALLOW_AUTOCORRECT
-        ) {
-            node.upsertWhitespaceBeforeMe(whitespace)
+        if (existing != whitespace) {
+            emit(node.startOffset, message) {
+                node.upsertWhitespaceBeforeMe(whitespace)
+            }
         }
     }
 }

@@ -1,17 +1,13 @@
 package cz.matee.ruleset
 
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode
-import org.jetbrains.kotlin.com.intellij.psi.PsiWhiteSpace
+import com.intellij.lang.ASTNode
+import com.intellij.psi.PsiWhiteSpace
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtProperty
 
 internal class PropertyInitializerWrappingRule : LayoutRule("property-initializer-wrapping") {
-    override fun afterVisitChildNodes(
-        node: ASTNode,
-        emit: (Int, String, Boolean) -> AutocorrectDecision,
-    ) {
+    override fun afterVisitChildNodes(node: ASTNode) {
         val property = node.psi as? KtProperty ?: return
         val initializer = property.initializer ?: return
         if (initializer !is KtCallExpression && initializer !is KtBinaryExpression) {
@@ -30,7 +26,6 @@ internal class PropertyInitializerWrappingRule : LayoutRule("property-initialize
                 initializer.node,
                 " ",
                 "Keep the initializer receiver beside '=' when it fits",
-                emit,
             )
         }
     }
